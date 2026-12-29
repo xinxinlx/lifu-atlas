@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>声枢 · LIFU 神经调控全景图谱</title>
+<meta name="description" content="面向学者与从业者的低强度聚焦超声（LIFU/tFUS）神经调控全景图谱：文献、临床试验、医院与专家、全球公司。">
+<meta property="og:title" content="声枢 · LIFU 神经调控全景图谱">
+<meta property="og:description" content="1,407 篇文献 · 291 项注册试验 · 200 位学者 · 300 家机构 · 38 家公司，按适应症、研究阶段、医院专家、公司四个维度组织。">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%230B6E69'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2.2'%3E%3Cpath d='M14 32a10 10 0 0 1 20 0'/%3E%3Cpath d='M8 32a16 16 0 0 1 32 0' opacity='.6'/%3E%3C/g%3E%3Ccircle cx='24' cy='32' r='3.4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#app">跳到主内容</a>
+
+<header class="masthead">
+  <a class="wordmark" href="#/overview" data-route="overview">
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M24 4v40" stroke="currentColor" stroke-opacity=".28"/>
+      <path d="M14 24a10 10 0 0 1 20 0" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M8 24a16 16 0 0 1 32 0" fill="none" stroke="currentColor" stroke-width="1.3" stroke-opacity=".6"/>
+      <path d="M2 24a22 22 0 0 1 44 0" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity=".28"/>
+      <circle cx="24" cy="24" r="3.4" fill="currentColor"/>
+    </svg>
+    <span class="wordmark-cn">声枢</span>
+    <span class="wordmark-en">LIFU Neuromodulation Atlas</span>
+  </a>
+  <nav class="routing" id="routing" aria-label="主导航">
+    <button data-route="overview" class="on">全景</button>
+    <button data-route="papers">文献</button>
+    <button data-route="trials">临床试验</button>
+    <button data-route="people">医院与专家</button>
+    <button data-route="companies">公司图谱</button>
+  </nav>
+  <div class="masthead-meta" id="masthead-meta"></div>
+</header>
+
+<main id="app" tabindex="-1">
+  <!-- 全景 -->
+  <section class="route" id="route-overview" data-route="overview"></section>
+  <!-- 文献 -->
+  <section class="route" id="route-papers" data-route="papers"></section>
+  <!-- 临床试验 -->
+  <section class="route" id="route-trials" data-route="trials"></section>
+  <!-- 医院与专家 -->
+  <section class="route" id="route-people" data-route="people"></section>
+  <!-- 公司 -->
+  <section class="route" id="route-companies" data-route="companies"></section>
+</main>
+
+<footer class="colophon">
+  <div class="colophon-inner">
+    <p class="colophon-lead">声枢 · LIFU 神经调控全景图谱</p>
+    <p class="colophon-src" id="colophon-src"></p>
+    <p class="colophon-note">数据快照于 2026-12-29。文献与试验条目均为公开数据库记录；分类与标签由规则自动生成，个别条目可能归类不准，请以原始出处为准。本图谱不构成医疗建议。</p>
+  </div>
+</footer>
+
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-scrim" data-close></div>
+  <div class="drawer-sheet" role="dialog" aria-modal="true" aria-label="详情">
+    <button class="drawer-close" data-close aria-label="关闭">×</button>
+    <div class="drawer-body" id="drawer-body"></div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
