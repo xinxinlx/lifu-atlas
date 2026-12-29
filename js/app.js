@@ -39,6 +39,11 @@
   function sortedEntries(m) { return Object.keys(m).sort(function (a, b) { return m[b] - m[a]; }); }
 
   var PAPER_IND = sortedEntries(countBy(PAPERS, function (p) { return p.ind; }));
+  var MECH_INDS = ['机制/设备/方法', '基础神经科学/机制'];
+  var SUBCATS = ['离子通道与膜力学', '细胞与分子机制', '神经环路与脑区', '电生理与神经振荡', '血流动力学与功能成像', '行为与认知', '热效应与安全性', '空化与微泡', '声场仿真与建模', '换能器与阵列', '靶向与影像引导', '参数与剂量学', '闭环与实时调控', '综合/其他'];
+  var SUB_COUNTS = countBy(PAPERS.filter(function (p) { return p.sub; }), function (p) { return p.sub; });
+  var SUB_ORDER = SUBCATS.filter(function (k) { return SUB_COUNTS[k]; }).concat(Object.keys(SUB_COUNTS).filter(function (k) { return SUBCATS.indexOf(k) === -1; }));
+  function isMech(p) { return !!p.sub; }
   var TRIAL_IND = sortedEntries(countBy(TRIALS, function (t) { return t.ind; }));
   var YEARS = sortedEntries(countBy(PAPERS, function (p) { return p.y; })).filter(function (y) { return /^\d{4}$/.test(y); }).sort(function (a, b) { return b - a; });
   var STATUSES = sortedEntries(countBy(TRIALS, function (t) { return t.stt; }));
@@ -69,7 +74,7 @@
     var abs = p.a ? esc(p.a) + (p.a.length >= 420 ? '…' : '') : '暂无摘要（仅收录题录）。';
     return '<h2>' + esc(p.t) + '</h2>' +
       '<div class="dmeta"><span>' + esc(p.y) + '</span><span>' + esc(p.j || '未注明期刊') + '</span></div>' +
-      '<div class="dmeta"><span class="tag ' + (STAGE_CLASS[p.st] || '') + '">' + esc(STAGE_LABEL[p.st] || p.st) + '</span><span class="tag ty">' + esc(p.ty) + '</span><span class="tag">' + esc(p.ind) + '</span></div>' +
+      '<div class="dmeta"><span class="tag ' + (STAGE_CLASS[p.st] || '') + '">' + esc(STAGE_LABEL[p.st] || p.st) + '</span><span class="tag ty">' + esc(p.ty) + '</span><span class="tag">' + esc(p.ind) + '</span>' + (p.sub ? '<span class="tag sub">机制 · ' + esc(p.sub) + '</span>' : '') + '</div>' +
       '<div class="dabs">' + abs + '</div>' +
       '<div class="dsec"><h4>作者</h4><p>' + esc((p.au || []).join('；') || '未注明') + '</p></div>' +
       (p.inst && p.inst.length ? '<div class="dsec"><h4>机构</h4><p>' + esc(p.inst.join('；')) + '</p></div>' : '') +
@@ -261,6 +266,17 @@
       '</section>' +
 
       '<section class="blk">' +
+        '<div class="blk-head"><h2>机制研究细分</h2><button class="blk-link" data-goto="papers">查看机制文献 →</button></div>' +
+        '<p class="blk-note" style="margin-bottom:14px">' + fmt(PAPERS.filter(isMech).length) + ' 篇机制 / 设备 / 基础神经科学文献，按研究对象与切入点分为 ' + SUB_ORDER.length + ' 类</p>' +
+        '<div class="indbars">' + (function () {
+          var mx = Math.max.apply(null, SUB_ORDER.map(function (k) { return SUB_COUNTS[k]; }));
+          return SUB_ORDER.map(function (k) {
+            return '<div class="indbar"><span class="nm">' + esc(k) + '</span><span class="track"><i class="fill" style="width:' + Math.round(SUB_COUNTS[k] / mx * 100) + '%"></i></span><span class="ct">' + fmt(SUB_COUNTS[k]) + '</span></div>';
+          }).join('');
+        })() + '</div>' +
+      '</section>' +
+
+      '<section class="blk">' +
         '<div class="blk-head"><h2>最新文献</h2><button class="blk-link" data-goto="papers">全部文献 →</button></div>' +
         '<ol class="minilist">' + recent.map(function (p, i) {
           return '<li><span class="idx">' + String(i + 1).padStart(2, '0') + '</span><button class="tt" data-paper="' + esc(p.id) + '">' + esc(p.t) + '</button><span class="yr">' + esc(p.y) + '</span></li>';
@@ -297,7 +313,7 @@
   /* =====================================================================
      PAPERS
      ===================================================================== */
-  var paperState = { q: '', ind: '', year: '', kind: '', sort: 'year', shown: 60 };
+  var paperState = { q: '', ind: '', sub: '', year: '', kind: '', sort: 'year', shown: 60 };
 
   function kindOfPaper(p) {
     if (p.st === 'preprint' || p.ty === '预印本') return 'preprint';
@@ -309,6 +325,7 @@
     var q = paperState.q.trim().toLowerCase();
     var out = PAPERS.filter(function (p) {
       if (paperState.ind && p.ind !== paperState.ind) return false;
+      if (paperState.sub && p.sub !== paperState.sub) return false;
       if (paperState.year && p.y !== paperState.year) return false;
       if (paperState.kind && kindOfPaper(p) !== paperState.kind) return false;
       if (q) {
@@ -334,6 +351,7 @@
       '</div>' +
       '<div class="tags">' +
         '<span class="tag">' + esc(p.ind) + '</span>' +
+        (p.sub ? '<span class="tag sub">' + esc(p.sub) + '</span>' : '') +
         '<span class="tag ' + (STAGE_CLASS[p.st] || '') + '">' + esc(STAGE_LABEL[p.st] || p.st) + '</span>' +
         '<span class="tag ty">' + esc(kindOfPaper(p) === 'review' ? '综述' : kindOfPaper(p) === 'preprint' ? '预印本' : '研究') + '</span>' +
       '</div>' +
@@ -363,6 +381,7 @@
         '<div class="controls">' +
           '<div class="searchrow"><label class="searchbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="paper-q" type="search" placeholder="检索标题、作者、摘要、机构、期刊、DOI…" autocomplete="off"></label><button class="clearbtn" id="paper-clear">重置</button></div>' +
           '<div class="chiprow" id="paper-chips">' + chips + '</div>' +
+          '<div class="chiprow subrow" id="paper-subs" hidden></div>' +
           '<div class="selrow"><select id="paper-year">' + years + '</select><select id="paper-kind">' + kinds + '</select><select id="paper-sort">' + sorts + '</select><span class="rescount" id="paper-rescount"></span></div>' +
         '</div>' +
         '<div class="paperlist" id="paper-list"></div>' +
@@ -378,10 +397,12 @@
       el.addEventListener('click', function (e) {
         var c = e.target.closest('.chip[data-ind]');
         if (c) { paperState.ind = c.dataset.ind; paperState.shown = 60; syncPaperChips(); drawPapers(); return; }
+        var sc = e.target.closest('.chip[data-sub]');
+        if (sc) { paperState.sub = sc.dataset.sub; paperState.shown = 60; syncPaperChips(); drawPapers(); return; }
         var b = e.target.closest('[data-paper]');
         if (b && paperById[b.dataset.paper]) { openDrawer(paperCard(paperById[b.dataset.paper])); return; }
         if (e.target.id === 'paper-clear') {
-          paperState = { q: '', ind: '', year: '', kind: '', sort: 'year', shown: 60 };
+          paperState = { q: '', ind: '', sub: '', year: '', kind: '', sort: 'year', shown: 60 };
           qInput.value = ''; $('#paper-year', el).value = ''; $('#paper-kind', el).value = ''; $('#paper-sort', el).value = 'year';
           syncPaperChips(); drawPapers(); return;
         }
@@ -390,15 +411,26 @@
       $('#paper-year', el).addEventListener('change', function (e) { paperState.year = e.target.value; paperState.shown = 60; drawPapers(); });
       $('#paper-kind', el).addEventListener('change', function (e) { paperState.kind = e.target.value; paperState.shown = 60; drawPapers(); });
       $('#paper-sort', el).addEventListener('change', function (e) { paperState.sort = e.target.value; paperState.shown = 60; drawPapers(); });
-    } else {
-      syncPaperChips();
     }
+    syncPaperChips();
     drawPapers();
   }
 
   function syncPaperChips() {
     var el = $('#route-papers');
     $$('.chip[data-ind]', el).forEach(function (c) { c.classList.toggle('on', c.dataset.ind === paperState.ind); });
+    var row = $('#paper-subs', el);
+    if (!row) return;
+    var inMech = MECH_INDS.indexOf(paperState.ind) !== -1;
+    if (paperState.ind && !inMech) { paperState.sub = ''; row.hidden = true; row.innerHTML = ''; return; }
+    row.hidden = false;
+    var pool = PAPERS.filter(function (p) { return p.sub && (!paperState.ind || p.ind === paperState.ind); });
+    var counts = countBy(pool, function (p) { return p.sub; });
+    row.innerHTML = '<span class="sub-label">机制细分</span>' +
+      '<button class="chip' + (!paperState.sub ? ' on' : '') + '" data-sub="">全部<span class="n">' + fmt(pool.length) + '</span></button>' +
+      SUB_ORDER.filter(function (k) { return counts[k]; }).map(function (k) {
+        return '<button class="chip' + (paperState.sub === k ? ' on' : '') + '" data-sub="' + esc(k) + '">' + esc(k) + '<span class="n">' + fmt(counts[k]) + '</span></button>';
+      }).join('');
   }
 
   function drawPapers() {

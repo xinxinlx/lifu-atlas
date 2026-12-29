@@ -248,6 +248,10 @@ select:hover{border-color:var(--teal)}
 .paper .tag.st-mechanism{background:#EDE9F2;color:#5B4A86}
 .paper .tag.st-preprint{background:#EFEFEF;color:#5E6866}
 .paper .tag.ty{background:transparent;border:1px solid var(--line);color:var(--mute)}
+.paper .tag.sub{background:#E4F0EE;color:var(--teal)}
+.dmeta .tag.sub{background:#E4F0EE;color:var(--teal)}
+.chiprow.subrow{margin-top:8px;padding:8px 10px;background:var(--paper-2);border-radius:10px}
+.subrow .sub-label{font-size:11.5px;color:var(--mute);margin-right:4px;letter-spacing:.02em}
 .paper .abs{font-size:13px;color:var(--ink-2);margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.55}
 .paper .tags{display:flex;flex-direction:column;gap:4px;align-items:flex-end;padding-top:2px}
 
